@@ -6,7 +6,7 @@ The versioned [infra-overview.json](infra-overview.json) is Grafana 13 V2 / Scen
 
 The dashboard removes only the ten retired DFAIR and KC Docker panels. Live operator inventory on 2026-11-30 confirmed KC-Timing on gha-general-01 and KC Backend, Infra, and Streaming Docker containers on Lenovo still running. Retain existing Backend/Infra observer panels and KC-Timing; Streaming telemetry is a follow-up pending metric label verification. Do not stop these services or remove their scrape jobs. Both K3s nodes and ARC controllers/listeners were running; DFAIR metrics-server was available, while Lenovo returned Metrics API not available. Prometheus had 14 targets (12 up; Dell Mini and intentionally stopped LLM down), with no ARC/Kubernetes metric names in the returned inventory. Host metrics, Caddy, RG3 capture, and all eight GPU panels are preserved. The GPU row is labeled intentionally offline because VM 108 is shut down; no telemetry must not be treated as zero usage. Restore the normal label when the VM returns.
 
-No new ARC metric names are assumed. Before adding ARC panels, inventory the actual K3s metrics and deploy authenticated or source-restricted scraping; the legacy Docker observer cannot observe containerd pods. See [runner runbook](../github-actions-runners.md).
+Native ARC metrics were enabled via controller Helm upgrades on both clusters on 2026-11-30 (DFAIR revision 2; Lenovo revision 3), and controller/listener metrics were observed through authenticated Kubernetes pod proxies. The dashboard now includes 12 native metric panels per pool, using confirmed metric families. It expects scrape jobs `arc-controller` and `arc-listener`, each with static `host` labels `gha-general-01` and `lenovo-lap`. Central scraping is not yet deployed or verified. The legacy Docker observer cannot observe containerd pods. See [runner runbook](../github-actions-runners.md).
 
 ## Live inventory before ARC instrumentation
 
@@ -28,7 +28,7 @@ kubectl top pods -A
 docker ps --format '{{.Names}}'
 ```
 
-The future ARC row should distinguish controller/listener health, desired/registered/busy/idle runner counts (where actually exported), pending pods, and resource consumption. Zero ephemeral runners is healthy when demand and minimum are zero. Do not expose Kubernetes API or metrics endpoints broadly, and do not export job secrets or credentials. Pause only confirmed obsolete Kuma checks and intentional LLM outage notifications if desired; retain LLM metrics configuration and history.
+The ARC rows distinguish controller/listener health, desired/registered/busy/idle runner counts (where actually exported), pending pods, and resource consumption. Zero ephemeral runners is healthy when demand and minimum are zero. Do not expose Kubernetes API or metrics endpoints broadly, and do not export job secrets or credentials. Pause only confirmed obsolete Kuma checks and intentional LLM outage notifications if desired; retain LLM metrics configuration and history.
 
 ## Structural validation
 
@@ -48,4 +48,4 @@ print("Grafana V2 structural checks passed")
 PY
 ```
 
-Live rendering, ARC instrumentation, and alert reconciliation remain deployment verification steps. Do not delete legacy scrape jobs until their remaining consumers have been inventoried.
+Live rendering, restricted central ARC scraping, and alert reconciliation remain deployment verification steps. Do not delete legacy scrape jobs until their remaining consumers have been inventoried.
