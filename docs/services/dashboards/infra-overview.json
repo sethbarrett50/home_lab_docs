@@ -5487,7 +5487,7 @@
                     "spec": {
                       "editorMode": "code",
                       "exemplar": false,
-                      "expr": "up{job=\"rg3-capture\"} or vector(0)",
+                      "expr": "max(up{job=\"rg3-capture\"}) or on() vector(0)",
                       "instant": true,
                       "legendFormat": "__auto",
                       "range": false
