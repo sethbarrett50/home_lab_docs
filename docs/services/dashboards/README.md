@@ -11,12 +11,14 @@ Native ARC metrics were enabled via controller Helm upgrades on both clusters on
 ## Live inventory before ARC instrumentation
 
 On monitor-01:
+
 ```bash
 curl -fsS http://127.0.0.1:9090/api/v1/targets | jq '.data.activeTargets[] | {job:.labels.job, scrapeUrl, health, lastError}'
 curl -fsS http://127.0.0.1:9090/api/v1/label/__name__/values | jq -r '.data[] | select(test("^(gha_|kube_|kubernetes_|k3s_|apiserver_)"))'
 ```
 
 On each K3s host, using its authorized kubectl context:
+
 ```bash
 kubectl get nodes -o wide
 kubectl get autoscalingrunnersets -A
