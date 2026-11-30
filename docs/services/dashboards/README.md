@@ -28,7 +28,7 @@ kubectl top pods -A
 docker ps --format '{{.Names}}'
 ```
 
-The ARC rows distinguish controller/listener health, desired/registered/busy/idle runner counts (where actually exported), pending pods, and resource consumption. Zero ephemeral runners is healthy when demand and minimum are zero. Do not expose Kubernetes API or metrics endpoints broadly, and do not export job secrets or credentials. Pause only confirmed obsolete Kuma checks and intentional LLM outage notifications if desired; retain LLM metrics configuration and history.
+The ARC rows distinguish controller/listener health, desired/registered/busy/idle runner counts (where actually exported), pending ephemeral runners, running listeners, job outcome counts and execution latency. Zero ephemeral runners is healthy when demand and minimum are zero. Do not expose Kubernetes API or metrics endpoints broadly, and do not export job secrets or credentials. Pause only confirmed obsolete Kuma checks and intentional LLM outage notifications if desired; retain LLM metrics configuration and history.
 
 ## Structural validation
 
@@ -48,4 +48,4 @@ print("Grafana V2 structural checks passed")
 PY
 ```
 
-Live rendering and alert reconciliation remain deployment verification steps. Restricted central ARC scraping passed the point-in-time tests above. Do not delete legacy scrape jobs until their remaining consumers have been inventoried.
+**Operator validation (2026-11-30):** the 83-panel dashboard was imported into live Grafana and rendered successfully. Lenovo outcome panels initially showed No Data; both scrape targets were UP and no completed-job series existed. After the operator ran jobs on the Lenovo ARC pool, the Grafana outcome panels populated. No exporter restart or query change was needed. This does not independently establish that the registered/idle gauge discrepancy cleared. Alert reconciliation, Streaming Docker instrumentation, retired exporter cleanup and Lenovo Metrics Server remain follow-ups. Restricted central ARC scraping passed the point-in-time tests above. Do not delete legacy scrape jobs until their remaining consumers have been inventoried.
